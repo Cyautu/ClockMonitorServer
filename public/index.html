@@ -1,0 +1,360 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#050806">
+  <meta name="color-scheme" content="dark">
+  <title>PULSE · 系统性能监控</title>
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/styles.css?v=4">
+</head>
+<body>
+  <div class="board">
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 44 44" fill="none">
+            <circle cx="22" cy="22" r="20" stroke="currentColor" stroke-opacity=".22"/>
+            <path d="M8 22h7l3.2-8.5L23.7 31l3.4-9H36" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+            <circle cx="34.5" cy="22" r="2.4" fill="currentColor"/>
+          </svg>
+        </div>
+        <div class="brand-copy">
+          <div class="brand-word">PULSE<span>/</span></div>
+          <div class="brand-sub">SYSTEM TELEMETRY · 实时硬件监控</div>
+        </div>
+      </div>
+
+      <div class="topbar-center">
+        <div class="status-pill" id="healthPill" data-state="loading">
+          <span class="status-pip"></span>
+          <span id="healthText">正在同步</span>
+        </div>
+        <div class="meta-chip">
+          <span class="meta-label">HOST</span>
+          <b id="hostLabel">LOCAL</b>
+        </div>
+        <div class="meta-chip meta-chip--lan">
+          <span class="meta-label">LAN</span>
+          <b id="lanAddress">--</b>
+        </div>
+      </div>
+
+      <div class="clock">
+        <div class="clock-time" id="clockTime">--:--:--</div>
+        <div class="clock-date" id="clockDate">----</div>
+      </div>
+    </header>
+
+    <main class="main-grid">
+      <!-- ───────────────────────── CPU / 处理器 ───────────────────────── -->
+      <section class="panel cpu-panel" aria-labelledby="cpuTitle">
+        <div class="panel-head">
+          <div class="section-title">
+            <span class="section-index">01</span>
+            <div>
+              <h2 id="cpuTitle">处理器 <em>PROCESSOR</em></h2>
+              <p class="section-kicker">COMPUTE ENGINE · 计算核心</p>
+            </div>
+          </div>
+          <div class="panel-meta">
+            <span class="meta-line">SOCKET <b>LGA1700</b></span>
+            <span class="meta-tag" id="cpuBrand">INTEL CORE</span>
+          </div>
+        </div>
+
+        <div class="cpu-main">
+          <div class="cpu-gauge">
+            <svg viewBox="0 0 200 200" role="img" aria-label="CPU 总占用">
+              <defs>
+                <linearGradient id="cpuRingGradient" x1="20" y1="180" x2="180" y2="20" gradientUnits="userSpaceOnUse">
+                  <stop offset="0" stop-color="#a8ff65"/>
+                  <stop offset=".62" stop-color="#dfff76"/>
+                  <stop offset="1" stop-color="#f4ffc3"/>
+                </linearGradient>
+                <filter id="cpuRingGlow" x="-35%" y="-35%" width="170%" height="170%">
+                  <feGaussianBlur stdDeviation="4" result="blur"/>
+                  <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
+                </filter>
+              </defs>
+              <circle class="ring-hairline" cx="100" cy="100" r="91"/>
+              <circle class="ring-track" cx="100" cy="100" r="78"/>
+              <circle id="cpuGaugeProgress" class="ring-progress" cx="100" cy="100" r="78" pathLength="100" filter="url(#cpuRingGlow)"/>
+            </svg>
+            <div class="gauge-center">
+              <div class="gauge-number"><span id="cpuUsage">--</span><small>%</small></div>
+              <div class="gauge-label">TOTAL LOAD <span>/ 总占用</span></div>
+            </div>
+            <span class="state-chip" id="cpuState" data-state="nominal"><i></i>NOMINAL</span>
+          </div>
+
+          <div class="cpu-vitals">
+            <div class="temp-block" id="cpuTempWrap">
+              <span class="readout-label">封装温度 <span>PACKAGE TEMP</span></span>
+              <div class="temp-number"><span id="cpuTemp">--</span><sup>°C</sup></div>
+              <span class="temp-source" id="cpuTempNote">传感器读取中</span>
+            </div>
+            <div class="readout-pair">
+              <div class="readout-cell">
+                <span class="readout-label">当前频率 <span>CLOCK</span></span>
+                <div class="readout-value"><b id="cpuClock">--</b><small>GHz</small></div>
+              </div>
+              <div class="readout-cell">
+                <span class="readout-label">封装功耗 <span>POWER</span></span>
+                <div class="readout-value"><b id="cpuPower">--</b><small>W</small></div>
+              </div>
+            </div>
+            <div class="cpu-info-line">
+              <span id="threadCount">-- 线程</span>
+              <span class="info-sep"></span>
+              <span id="updateAge">UPDATED NOW</span>
+            </div>
+          </div>
+
+          <div class="cpu-history">
+            <div class="chart-head">
+              <div>
+                <span class="chart-title">60 秒负载趋势</span>
+                <span class="chart-sub">ROLLING LOAD</span>
+              </div>
+              <div class="chart-actions">
+                <div class="chart-legend">
+                  <span><i class="dot dot--lime"></i>CPU <b id="legendCpu">--</b>%</span>
+                  <span><i class="dot dot--sky"></i>GPU <b id="legendGpu">--</b>%</span>
+                  <span><i class="dot dot--muted"></i>MEM <b id="legendMem">--</b>%</span>
+                </div>
+                <div class="range-toggle" role="group" aria-label="图表时间范围">
+                  <button type="button" class="is-active" data-window="60">60S</button>
+                  <button type="button" data-window="180">180S</button>
+                </div>
+              </div>
+            </div>
+            <canvas id="historyChart" class="chart"></canvas>
+          </div>
+        </div>
+
+        <div class="core-strip">
+          <div class="core-meta">
+            <span class="chart-title">逐线程活动 <span>PER-THREAD ACTIVITY</span></span>
+            <span>AVG <b id="coreAvg">--</b>% · PEAK <b id="corePeak">--</b>%</span>
+          </div>
+          <div class="core-grid" id="coreGrid" aria-label="每个逻辑线程的实时负载"></div>
+        </div>
+      </section>
+
+      <!-- ───────────────────────── GPU / 显卡 ───────────────────────── -->
+      <section class="panel gpu-panel" aria-labelledby="gpuTitle">
+        <div class="panel-head">
+          <div class="section-title section-title--compact">
+            <span class="section-index">02</span>
+            <div>
+              <h2 id="gpuTitle">显卡 <em>GRAPHICS</em></h2>
+              <p class="section-kicker">ACCELERATOR</p>
+            </div>
+          </div>
+          <span class="mini-badge">NVIDIA</span>
+        </div>
+
+        <div class="gpu-hero">
+          <div class="gpu-load">
+            <div class="gpu-number"><span id="gpuUsage">--</span><small>%</small></div>
+            <span class="gpu-load-label">GPU LOAD</span>
+            <div class="usage-meter"><i id="gpuBar"></i></div>
+          </div>
+          <div class="gpu-temp-badge" id="gpuTempWrap">
+            <span>核心温度</span>
+            <div><b id="gpuTemp">--</b><sup>°C</sup></div>
+          </div>
+        </div>
+        <div class="gpu-name" id="gpuName">NVIDIA GRAPHICS</div>
+
+        <div class="gpu-stats">
+          <div class="stat">
+            <span>显存 <em>VRAM</em></span>
+            <b><span id="gpuVram">--</span><small>/<span id="gpuVramTotal">--</span> GB</small></b>
+            <div class="thin-bar"><i id="gpuVramBar"></i></div>
+          </div>
+          <div class="stat">
+            <span>功耗 <em>POWER</em></span>
+            <b><span id="gpuPower">--</span><small>/<span id="gpuPowerLimit">--</span> W</small></b>
+            <div class="thin-bar"><i id="gpuPowerBar"></i></div>
+          </div>
+          <div class="stat">
+            <span>风扇 <em>FAN</em></span>
+            <b><span id="gpuFan">--</span><small>%</small></b>
+          </div>
+          <div class="stat">
+            <span>核心频率 <em>CLOCK</em></span>
+            <b><span id="gpuCoreClock">--</span><small>MHz</small></b>
+          </div>
+        </div>
+
+        <div class="panel-chart">
+          <div class="chart-mini-head"><span>UTILIZATION · 60S</span><span>0–100%</span></div>
+          <canvas id="gpuDetailSpark" class="chart"></canvas>
+        </div>
+      </section>
+
+      <!-- ───────────────────────── MEMORY / 内存 ───────────────────────── -->
+      <section class="panel memory-panel" aria-labelledby="memTitle">
+        <div class="panel-head">
+          <div class="section-title section-title--compact">
+            <span class="section-index">03</span>
+            <div>
+              <h2 id="memTitle">内存 <em>MEMORY</em></h2>
+              <p class="section-kicker">WORKING SET</p>
+            </div>
+          </div>
+          <span class="mini-badge" id="memType">DDR5</span>
+        </div>
+
+        <div class="mem-hero">
+          <div class="mem-number"><span id="memUsage">--</span><small>%</small></div>
+          <div class="mem-amount"><b id="memUsed">--</b><span>/</span><span id="memTotal">--</span><small>GB</small></div>
+        </div>
+        <div class="memory-segments" id="memSegments" aria-hidden="true"></div>
+
+        <div class="mem-stats">
+          <div><span>可用</span><b id="memAvailableShort">--</b></div>
+          <div><span>速度</span><b id="memSpeedShort">--</b></div>
+          <div><span>模块</span><b id="memModules">--</b></div>
+          <div><span>提交</span><b id="memCommit">--</b></div>
+        </div>
+        <div class="commit-line">
+          <span>COMMIT CHARGE</span>
+          <div class="thin-bar"><i id="memCommitBar"></i></div>
+          <b id="memCommitPct">--%</b>
+        </div>
+
+        <div class="panel-chart">
+          <div class="chart-mini-head"><span>MEMORY LOAD · 60S</span><span>0–100%</span></div>
+          <canvas id="memSpark" class="chart"></canvas>
+        </div>
+      </section>
+
+      <!-- ───────────────────────── THERMALS / 温度 ───────────────────────── -->
+      <section class="panel thermal-panel" aria-labelledby="thermalTitle">
+        <div class="panel-head">
+          <div class="section-title">
+            <span class="section-index">04</span>
+            <div>
+              <h2 id="thermalTitle">温度 <em>THERMALS</em></h2>
+              <p class="section-kicker">SENSOR MATRIX · LHM WMI</p>
+            </div>
+          </div>
+          <span class="sensor-health"><i></i>LIVE</span>
+        </div>
+
+        <div class="thermal-heroes">
+          <div class="thermal-hero">
+            <div class="thermal-hero-label">CPU 封装 <span>PACKAGE</span></div>
+            <div class="thermal-hero-value"><span id="tempCpu">--</span><sup>°C</sup></div>
+          </div>
+          <div class="thermal-hero thermal-hero--gpu">
+            <div class="thermal-hero-label">GPU 核心 <span>CORE</span></div>
+            <div class="thermal-hero-value"><span id="tempGpu">--</span><sup>°C</sup></div>
+          </div>
+        </div>
+
+        <div class="thermal-tiles">
+          <div class="temp-tile"><span>CPU 核心最高</span><b id="tempCpuMax">--</b></div>
+          <div class="temp-tile"><span>GPU 热点</span><b id="tempHotspot">--</b></div>
+          <div class="temp-tile"><span>显存</span><b id="tempVram">--</b></div>
+          <div class="temp-tile"><span>NVMe 最高</span><b id="tempNvme">--</b></div>
+          <div class="temp-tile"><span>主板</span><b id="tempBoard">--</b></div>
+          <div class="temp-tile"><span>ACPI</span><b id="tempAcpi">--</b></div>
+        </div>
+
+        <div class="panel-chart thermal-chart">
+          <div class="chart-mini-head"><span>CPU / GPU TEMPERATURE · 60S</span><span><i class="dot dot--warm"></i>CPU <i class="dot dot--sky"></i>GPU</span></div>
+          <canvas id="thermalSpark" class="chart"></canvas>
+        </div>
+        <p class="panel-note" id="thermalNote">温度由 LibreHardwareMonitor WMI 提供。</p>
+      </section>
+
+      <!-- ───────────────────────── STORAGE / 存储 ───────────────────────── -->
+      <section class="panel storage-panel" aria-labelledby="storageTitle">
+        <div class="panel-head">
+          <div class="section-title">
+            <span class="section-index">05</span>
+            <div>
+              <h2 id="storageTitle">存储 <em>STORAGE</em></h2>
+              <p class="section-kicker">VOLUME ARRAY</p>
+            </div>
+          </div>
+          <div class="io-inline">
+            <span>R <b id="diskRead">--</b></span>
+            <span>W <b id="diskWrite">--</b></span>
+          </div>
+        </div>
+
+        <div class="volume-head"><span>卷 / VOLUME</span><span>已用 / TOTAL</span></div>
+        <div class="volume-list" id="volumeList"></div>
+        <div class="storage-foot"><span>磁盘活动</span><span><b id="diskBusy">--</b>% ACTIVE</span></div>
+      </section>
+
+      <!-- ───────────────────────── NETWORK / 网络 ───────────────────────── -->
+      <section class="panel network-panel" aria-labelledby="networkTitle">
+        <div class="panel-head">
+          <div class="section-title">
+            <span class="section-index">06</span>
+            <div>
+              <h2 id="networkTitle">网络 <em>NETWORK</em></h2>
+              <p class="section-kicker">LINK THROUGHPUT</p>
+            </div>
+          </div>
+          <span class="link-pill"><i></i><span id="netLink">--</span></span>
+        </div>
+
+        <div class="net-hero">
+          <div class="net-stat">
+            <span class="net-direction">↓ 下载 <em>DOWNLOAD</em></span>
+            <div class="net-number"><span id="netDown">--</span><small id="netDownUnit">KB/s</small></div>
+            <span class="net-session">本次 <b id="netDownTotal">--</b></span>
+          </div>
+          <div class="net-stat">
+            <span class="net-direction">↑ 上传 <em>UPLOAD</em></span>
+            <div class="net-number"><span id="netUp">--</span><small id="netUpUnit">KB/s</small></div>
+            <span class="net-session">本次 <b id="netUpTotal">--</b></span>
+          </div>
+        </div>
+        <div class="net-adapter" id="netAdapter">NETWORK ADAPTER</div>
+        <div class="panel-chart">
+          <div class="chart-mini-head"><span>THROUGHPUT · 60S</span><span><i class="dot dot--lime"></i>RX <i class="dot dot--sky"></i>TX</span></div>
+          <canvas id="netSpark" class="chart"></canvas>
+        </div>
+        <p class="panel-note" id="netInterfaceText">--</p>
+      </section>
+
+      <!-- ───────────────────────── PROCESSES / 进程 ───────────────────────── -->
+      <section class="panel process-panel" aria-labelledby="processTitle">
+        <div class="panel-head">
+          <div class="section-title">
+            <span class="section-index">07</span>
+            <div>
+              <h2 id="processTitle">进程 <em>PROCESSES</em></h2>
+              <p class="section-kicker">CPU CONSUMERS</p>
+            </div>
+          </div>
+          <span class="process-count" id="processCount">-- VISIBLE</span>
+        </div>
+
+        <div class="process-head">
+          <span>#</span><span>PROCESS / 进程</span><span>CPU</span>
+        </div>
+        <div class="process-list" id="processList"></div>
+      </section>
+    </main>
+
+    <footer class="footer">
+      <span class="footer-live"><i class="live-dot" id="footerDot"></i><b id="footerState">LIVE</b><span id="footerUpdated">等待数据</span></span>
+      <span class="footer-center">数据 <b>1s</b> · 传感器 <b>8s</b> · 历史 <b>180s</b></span>
+      <span class="footer-lan">LAN <b id="footerLan">--</b></span>
+      <span class="footer-uptime">UPTIME <b id="footerUptime">--</b></span>
+    </footer>
+  </div>
+
+  <script src="/app.js?v=4"></script>
+</body>
+</html>

@@ -1,0 +1,23 @@
+{
+  "name": "pulse-monitor",
+  "version": "1.3.0",
+  "private": true,
+  "description": "A single-screen 2310 × 1080 landscape Windows telemetry dashboard with LAN access and real CPU temperature sensors.",
+  "main": "server.js",
+  "type": "commonjs",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node --watch server.js",
+    "start:background": "node scripts/start-background.js",
+    "stop": "powershell -NoProfile -ExecutionPolicy Bypass -File scripts/stop-background.ps1",
+    "open": "powershell -NoProfile -ExecutionPolicy Bypass -File scripts/open-dashboard.ps1",
+    "firewall": "powershell -NoProfile -ExecutionPolicy Bypass -File scripts/allow-lan-firewall.ps1",
+    "sensors:install": "powershell -NoProfile -ExecutionPolicy Bypass -File scripts/install-sensor-provider.ps1",
+    "sensors:uninstall": "powershell -NoProfile -ExecutionPolicy Bypass -File scripts/uninstall-sensor-provider.ps1",
+    "autostart:install": "powershell -NoProfile -ExecutionPolicy Bypass -File scripts/install-autostart.ps1",
+    "autostart:uninstall": "powershell -NoProfile -ExecutionPolicy Bypass -File scripts/uninstall-autostart.ps1"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}

@@ -1,0 +1,10 @@
+node_modules/
+logs/
+.scratch/
+.preview/
+.idea/
+.vscode/
+*.pid
+*.log
+.DS_Store
+Thumbs.db
